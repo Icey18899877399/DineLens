@@ -34,6 +34,7 @@ class ReviewApp:
         self._ranking_report = None
         self._errors = None
         self._lock = Lock()
+        self._dialog_lock = Lock()
 
     def _with_evidence(self, data):
         with self._lock:
@@ -88,6 +89,27 @@ class ReviewApp:
                 [Path(path) for path in dirs], run=BATCH_RUNS[run_key],
                 evidence=evidence, predictor=predictor, extractor=extractor,
             )
+
+    def pick_directory(self):
+        """Open the system folder dialog on this machine; the server only listens on localhost."""
+        if not self._dialog_lock.acquire(blocking=False):
+            raise ValueError("目录选择窗口已打开，请先完成选择")
+        try:
+            import tkinter
+            from tkinter import filedialog
+
+            root = tkinter.Tk()
+            try:
+                root.withdraw()
+                root.attributes("-topmost", True)
+                path = filedialog.askdirectory(parent=root, title="选择评论目录", mustexist=True)
+            finally:
+                root.destroy()
+        except ImportError:
+            raise ValueError("当前 Python 缺少 tkinter，请手动填写目录路径") from None
+        finally:
+            self._dialog_lock.release()
+        return {"path": str(Path(path)) if path else None}
 
     def ranking(self):
         with self._lock:
@@ -204,7 +226,7 @@ def serve(app, port):
 
         def do_POST(self):
             path = urlsplit(self.path).path
-            if path not in ("/api/analyze", "/api/batch"):
+            if path not in ("/api/analyze", "/api/batch", "/api/pick-dir"):
                 return self._json({"message": "找不到该页面"}, 404)
             if self.headers.get_content_type() != "application/json":
                 return self._json({"message": "请求格式无效"}, 415)
@@ -215,6 +237,8 @@ def serve(app, port):
                 request = json.loads(self.rfile.read(length))
                 if not isinstance(request, dict):
                     raise ValueError("请求格式无效")
+                if path == "/api/pick-dir":
+                    return self._json(app.pick_directory())
                 if path == "/api/batch":
                     return self._json(app.batch_analyze(
                         request.get("dirs"), request.get("run", "baseline"),

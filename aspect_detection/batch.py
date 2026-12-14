@@ -4,6 +4,7 @@ import csv
 import json
 import re
 import sys
+import time
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
@@ -23,6 +24,8 @@ PREDICTION_COLUMNS = (
     *(f"{key}_score" for _, key, _ in SENTIMENTS),
 )
 PAIN_COLUMNS = ("rank", "aspect", "group", "name", "negative", "share", "total_reviews")
+RESULT_LOG = "result_log.jsonl"
+EVIDENCE_METHODS = (("tfidf", "TF-IDF"), ("textrank", "TextRank"))
 
 
 @dataclass(frozen=True)
@@ -172,6 +175,37 @@ def _write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def _result_record(item, rows):
+    """One review per line, following Appendix 1: every value is a one-item list."""
+    label = {row["aspect"]: f"{row['group']}·{row['name']}" for row in rows}
+    mentioned = [row for row in rows if row["mentioned"]]
+    negative = [row for row in mentioned if row["sentiment"] == -1]
+    evidence = {}
+    for row in negative:
+        spans = row.get("evidence") or {}
+        texts = {name: spans[key]["text"] for key, name in EVIDENCE_METHODS if spans.get(key)}
+        if texts:
+            evidence[label[row["aspect"]]] = texts
+    record = {
+        "TimeStamp": str(time.time()),
+        "FileName": item.path.name,
+        "Title": "",
+        "来源目录": item.source,
+        "提及方面": "、".join(label[row["aspect"]] for row in mentioned),
+        "各方面情感": {label[row["aspect"]]: row["sentiment_name"] for row in mentioned},
+        "负面方面": "、".join(label[row["aspect"]] for row in negative),
+        "负面证据": evidence,
+        "Document": item.text,
+    }
+    return {key: [value] for key, value in record.items()}
+
+
+def _write_result_log(path, items, predictions):
+    with path.open("x", encoding="utf-8") as stream:
+        for item, rows in zip(items, predictions):
+            stream.write(json.dumps(_result_record(item, rows), ensure_ascii=False) + "\n")
+
+
 def _write_report(path, summary):
     lines = [
         "# 批量痛点分析报告",
@@ -207,6 +241,7 @@ def _write_report(path, summary):
         "- `predictions.csv`：每条评论 18 个方面的逐条预测",
         "- `summary.json`：总览与排行（机器可读）",
         "- `pain_points.csv`：痛点排行表",
+        f"- `{RESULT_LOG}`：每条评论一行的分析记录（TimeStamp、FileName、Title、分析结果、Document）",
     ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -291,4 +326,5 @@ def run_batch(dirs, run=None, output=None, device="auto", evidence=False,
                 )
             rows.append(record)
     _write_csv(output / "predictions.csv", columns, rows)
+    _write_result_log(output / RESULT_LOG, items, predictions)
     return summary

@@ -17,3 +17,9 @@ __pycache__/
 *.joblib
 *.safetensors
 /runs/autodl-20261123/runs/joint_bert/checkpoint/
+
+# Large per-aspect predictions from the submitted result_log run
+/examples/result/predictions.csv
+
+# Large per-aspect predictions from the submitted result_log run
+/examples/result/predictions.csv
