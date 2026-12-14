@@ -1,0 +1,304 @@
+{
+  "metrics": {
+    "spearman": 0.9504643962848297,
+    "kendall_tau_b": 0.8431372549019608,
+    "ndcg": 0.9971905960651106,
+    "top_k_overlap": {
+      "3": {
+        "overlap": 3,
+        "ratio": 1.0
+      },
+      "5": {
+        "overlap": 4,
+        "ratio": 0.8
+      },
+      "10": {
+        "overlap": 9,
+        "ratio": 0.9
+      }
+    }
+  },
+  "aspects": [
+    {
+      "aspect": "Price#Level",
+      "group": "价格",
+      "name": "价格水平",
+      "gold_negative": 68,
+      "negative": 48,
+      "gold_rank": 17.0,
+      "pred_rank": 16.0,
+      "fp": 174,
+      "fn": 96
+    },
+    {
+      "aspect": "Service#Hospitality",
+      "group": "服务",
+      "name": "服务人员态度",
+      "gold_negative": 24,
+      "negative": 13,
+      "gold_rank": 18.0,
+      "pred_rank": 17.0,
+      "fp": 120,
+      "fn": 123
+    },
+    {
+      "aspect": "Food#Portion",
+      "group": "菜品",
+      "name": "分量",
+      "gold_negative": 186,
+      "negative": 207,
+      "gold_rank": 9.0,
+      "pred_rank": 8.0,
+      "fp": 137,
+      "fn": 160
+    },
+    {
+      "aspect": "Ambience#Space",
+      "group": "环境",
+      "name": "就餐空间",
+      "gold_negative": 218,
+      "negative": 281,
+      "gold_rank": 7.0,
+      "pred_rank": 5.0,
+      "fp": 68,
+      "fn": 99
+    },
+    {
+      "aspect": "Service#Timely",
+      "group": "服务",
+      "name": "点菜／上菜速度",
+      "gold_negative": 476,
+      "negative": 473,
+      "gold_rank": 2.0,
+      "pred_rank": 2.0,
+      "fp": 104,
+      "fn": 57
+    },
+    {
+      "aspect": "Ambience#Sanitary",
+      "group": "环境",
+      "name": "卫生",
+      "gold_negative": 72,
+      "negative": 72,
+      "gold_rank": 16.0,
+      "pred_rank": 14.0,
+      "fp": 105,
+      "fn": 75
+    },
+    {
+      "aspect": "Service#Queue",
+      "group": "服务",
+      "name": "排队时间",
+      "gold_negative": 261,
+      "negative": 308,
+      "gold_rank": 5.0,
+      "pred_rank": 4.0,
+      "fp": 136,
+      "fn": 73
+    },
+    {
+      "aspect": "Food#Taste",
+      "group": "菜品",
+      "name": "口味",
+      "gold_negative": 622,
+      "negative": 700,
+      "gold_rank": 1.0,
+      "pred_rank": 1.0,
+      "fp": 75,
+      "fn": 84
+    },
+    {
+      "aspect": "Location#Easy_to_find",
+      "group": "位置",
+      "name": "是否容易找到",
+      "gold_negative": 124,
+      "negative": 152,
+      "gold_rank": 12.0,
+      "pred_rank": 12.0,
+      "fp": 67,
+      "fn": 46
+    },
+    {
+      "aspect": "Ambience#Noise",
+      "group": "环境",
+      "name": "噪声",
+      "gold_negative": 92,
+      "negative": 1,
+      "gold_rank": 14.0,
+      "pred_rank": 18.0,
+      "fp": 52,
+      "fn": 41
+    },
+    {
+      "aspect": "Food#Appearance",
+      "group": "菜品",
+      "name": "外观",
+      "gold_negative": 106,
+      "negative": 51,
+      "gold_rank": 13.0,
+      "pred_rank": 15.0,
+      "fp": 118,
+      "fn": 69
+    },
+    {
+      "aspect": "Price#Cost_effective",
+      "group": "价格",
+      "name": "性价比",
+      "gold_negative": 162,
+      "negative": 173,
+      "gold_rank": 10.0,
+      "pred_rank": 11.0,
+      "fp": 74,
+      "fn": 46
+    },
+    {
+      "aspect": "Ambience#Decoration",
+      "group": "环境",
+      "name": "装修",
+      "gold_negative": 278,
+      "negative": 247,
+      "gold_rank": 4.0,
+      "pred_rank": 7.0,
+      "fp": 27,
+      "fn": 82
+    },
+    {
+      "aspect": "Price#Discount",
+      "group": "价格",
+      "name": "折扣力度",
+      "gold_negative": 222,
+      "negative": 252,
+      "gold_rank": 6.0,
+      "pred_rank": 6.0,
+      "fp": 1,
+      "fn": 92
+    },
+    {
+      "aspect": "Food#Recommend",
+      "group": "菜品",
+      "name": "推荐程度",
+      "gold_negative": 461,
+      "negative": 438,
+      "gold_rank": 3.0,
+      "pred_rank": 3.0,
+      "fp": 43,
+      "fn": 31
+    },
+    {
+      "aspect": "Service#Parking",
+      "group": "服务",
+      "name": "停车便利",
+      "gold_negative": 207,
+      "negative": 198,
+      "gold_rank": 8.0,
+      "pred_rank": 9.0,
+      "fp": 23,
+      "fn": 23
+    },
+    {
+      "aspect": "Location#Transportation",
+      "group": "位置",
+      "name": "交通便利",
+      "gold_negative": 143,
+      "negative": 192,
+      "gold_rank": 11.0,
+      "pred_rank": 10.0,
+      "fp": 14,
+      "fn": 34
+    },
+    {
+      "aspect": "Location#Downtown",
+      "group": "位置",
+      "name": "距商圈远近",
+      "gold_negative": 91,
+      "negative": 103,
+      "gold_rank": 15.0,
+      "pred_rank": 13.0,
+      "fp": 8,
+      "fn": 19
+    }
+  ],
+  "error_counts": {
+    "total": 2596,
+    "fp": 1346,
+    "fn": 1250,
+    "aspects": {
+      "Location#Transportation": {
+        "fp": 14,
+        "fn": 34
+      },
+      "Location#Downtown": {
+        "fp": 8,
+        "fn": 19
+      },
+      "Location#Easy_to_find": {
+        "fp": 67,
+        "fn": 46
+      },
+      "Service#Queue": {
+        "fp": 136,
+        "fn": 73
+      },
+      "Service#Hospitality": {
+        "fp": 120,
+        "fn": 123
+      },
+      "Service#Parking": {
+        "fp": 23,
+        "fn": 23
+      },
+      "Service#Timely": {
+        "fp": 104,
+        "fn": 57
+      },
+      "Price#Level": {
+        "fp": 174,
+        "fn": 96
+      },
+      "Price#Cost_effective": {
+        "fp": 74,
+        "fn": 46
+      },
+      "Price#Discount": {
+        "fp": 1,
+        "fn": 92
+      },
+      "Ambience#Decoration": {
+        "fp": 27,
+        "fn": 82
+      },
+      "Ambience#Noise": {
+        "fp": 52,
+        "fn": 41
+      },
+      "Ambience#Space": {
+        "fp": 68,
+        "fn": 99
+      },
+      "Ambience#Sanitary": {
+        "fp": 105,
+        "fn": 75
+      },
+      "Food#Portion": {
+        "fp": 137,
+        "fn": 160
+      },
+      "Food#Taste": {
+        "fp": 75,
+        "fn": 84
+      },
+      "Food#Appearance": {
+        "fp": 118,
+        "fn": 69
+      },
+      "Food#Recommend": {
+        "fp": 43,
+        "fn": 31
+      }
+    }
+  },
+  "run": "C:\\Users\\DELL\\Desktop\\自然语言处理结课大作业\\DineLens_repo\\runs\\autodl-20261123\\runs\\joint_bert",
+  "dataset": "C:\\Users\\DELL\\Desktop\\自然语言处理结课大作业\\DineLens_repo\\dataset",
+  "split": "test",
+  "n_reviews": 4940
+}
