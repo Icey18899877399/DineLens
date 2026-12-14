@@ -23,11 +23,8 @@ class AspectPredictor:
         self.score_reviews = score_reviews
         self.thresholds = np.asarray(thresholds, dtype=float)
 
-    def predict(self, review):
-        if not review.strip():
-            raise ValueError("请输入非空评论")
-        mentions, sentiments = _score_outputs(self.score_reviews, [review])
-        scores = mentions[0]
+    def _rows(self, scores, sentiment_row):
+        """Build the 18 aspect rows for one review from its score vectors."""
         rows = []
         for index, aspect in enumerate(ASPECTS):
             mentioned = int(scores[index] >= self.thresholds[index])
@@ -39,8 +36,8 @@ class AspectPredictor:
                 "score": float(scores[index]),
                 "threshold": float(self.thresholds[index]),
             }
-            if sentiments is not None:
-                probabilities = sentiments[0, index]
+            if sentiment_row is not None:
+                probabilities = sentiment_row[index]
                 polarity = SENTIMENT_VALUES[probabilities.argmax()] if mentioned else UNMENTIONED
                 row.update(
                     sentiment=polarity,
@@ -51,6 +48,26 @@ class AspectPredictor:
                 )
             rows.append(row)
         return rows
+
+    def predict(self, review):
+        if not review.strip():
+            raise ValueError("请输入非空评论")
+        mentions, sentiments = _score_outputs(self.score_reviews, [review])
+        return self._rows(mentions[0], sentiments[0] if sentiments is not None else None)
+
+    def predict_many(self, texts):
+        """Score a batch of reviews, returning one 18-row prediction list per review."""
+        texts = list(texts)
+        if not texts:
+            raise ValueError("批量评论不能为空")
+        for text in texts:
+            if not isinstance(text, str) or not text.strip():
+                raise ValueError("批量评论中不能包含空评论")
+        mentions, sentiments = _score_outputs(self.score_reviews, texts)
+        if len(mentions) != len(texts):
+            raise ValueError("模型返回的评论数与输入不一致")
+        sentiment_rows = sentiments if sentiments is not None else [None] * len(texts)
+        return [self._rows(mentions[i], sentiment_rows[i]) for i in range(len(texts))]
 
 
 def load_predictor(run: Path, device="auto") -> AspectPredictor:

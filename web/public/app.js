@@ -341,4 +341,6 @@ request("/api/overview").then(populateOverview).catch((error) => {
   byId("summary-grid").setAttribute("aria-busy", "false");
 });
 loadReviews();
+initRanking();
+initBatch();
 

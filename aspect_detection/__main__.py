@@ -1,5 +1,6 @@
 import argparse
 import json
+from datetime import datetime
 from pathlib import Path
 
 from .pipeline import load_predictor, train_run
@@ -59,6 +60,21 @@ def main():
     evaluation.add_argument("--output", type=Path, required=True)
     evaluation.add_argument("--tfidf-run", type=Path, default=TFIDF_RUN)
 
+    batch = commands.add_parser("batch", help="批量分析多个目录中的 .txt 评论并保存痛点排行")
+    batch.add_argument("--dirs", type=Path, nargs="+", required=True)
+    batch.add_argument("--run", type=Path, default=ROOT / "runs" / "aspect_sentiment" / "baseline")
+    batch.add_argument("--output", type=Path)
+    batch.add_argument("--device", choices=DEVICE_OPTIONS, default="auto")
+    batch.add_argument("--evidence", action="store_true", help="对负面方面附加原文证据")
+    batch.add_argument("--tfidf-run", type=Path, default=TFIDF_RUN)
+
+    ranking = commands.add_parser("rank-check", help="校验负面痛点排行并导出错例")
+    ranking.add_argument("--run", type=Path,
+                         default=ROOT / "runs" / "autodl-20261123" / "runs" / "joint_bert")
+    ranking.add_argument("--dataset", type=Path, default=ROOT / "dataset")
+    ranking.add_argument("--split", choices=("dev", "test"), default="test")
+    ranking.add_argument("--output", type=Path)
+
     args = parser.parse_args()
     try:
         if args.command == "train":
@@ -92,6 +108,33 @@ def main():
             result = sample_annotations(
                 args.dataset, args.split, args.output, args.per_aspect, args.seed
             )
+        elif args.command == "batch":
+            from .batch import run_batch
+
+            summary = run_batch(
+                args.dirs, run=args.run, output=args.output, device=args.device,
+                evidence=args.evidence, tfidf_run=args.tfidf_run,
+            )
+            result = {
+                "output": summary["output"],
+                "total_reviews": summary["total_reviews"],
+                "negative_reviews": summary["negative_reviews"],
+                "sources": len(summary["sources"]),
+                "top_pain_points": summary["pain_points"][:5],
+            }
+        elif args.command == "rank-check":
+            from .ranking import write_ranking_report
+
+            if args.output is None:
+                args.output = ROOT / "runs" / "ranking" / f"{args.run.name}-{datetime.now():%Y%m%d-%H%M%S}"
+            report = write_ranking_report(args.run, args.dataset, args.output, args.split)
+            result = {
+                "output": str(args.output.resolve()),
+                "n_reviews": report["n_reviews"],
+                "metrics": report["metrics"],
+                "fp": report["error_counts"]["fp"],
+                "fn": report["error_counts"]["fn"],
+            }
         else:
             from .evidence import load_evidence_extractor
             from .evidence_eval import evaluate_annotations

@@ -7,9 +7,11 @@
   <meta name="description" content="按口味、价格和上菜速度阅读餐饮评论，点开查看食客原话。">
   <title>餐前点评 · 看看大家怎么说</title>
   <link rel="preload" href="/assets/noto-serif-sc.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/evaluation.js" defer></script>
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=2">
+  <script src="/evaluation.js?v=2" defer></script>
+  <script src="/ranking.js?v=2" defer></script>
+  <script src="/batch.js?v=2" defer></script>
+  <script src="/app.js?v=2" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -19,6 +21,8 @@
       <nav aria-label="主导航">
         <a href="#overview">点评概览</a>
         <a href="#reviews">评论原文</a>
+        <a href="#batch">批量痛点</a>
+        <a href="#ranking">排行校验</a>
         <button type="button" class="text-button" data-open-metrics>数据说明</button>
       </nav>
     </div>
@@ -81,6 +85,50 @@
       <p class="state" id="review-status" role="status">正在加载评论</p>
       <div class="review-grid" id="review-grid"></div>
       <div class="more-row"><button type="button" class="button secondary" id="load-more" hidden>查看更多评论</button></div>
+    </section>
+
+    <section class="wrap batch" id="batch" aria-labelledby="batch-title">
+      <div class="section-head">
+        <h2 id="batch-title">批量痛点分析</h2>
+        <span class="source">选择一个或多个目录，自动分析其中每条 .txt 评论并保存结果</span>
+      </div>
+      <form id="batch-form" class="batch-form">
+        <label for="batch-dirs">评论目录（每行一个绝对路径；目录内每个 .txt 文件是一条评论，文件名作为评论 ID）</label>
+        <textarea id="batch-dirs" class="dir-list" rows="3" placeholder="C:\comments\门店A"></textarea>
+        <div class="batch-options">
+          <label for="batch-run">分析模型
+            <select id="batch-run">
+              <option value="baseline">传统基线（快）</option>
+              <option value="bert">联合 BERT（慢）</option>
+            </select>
+          </label>
+          <label class="batch-evidence"><input type="checkbox" id="batch-evidence"> 为负面方面附加原文证据</label>
+        </div>
+        <div class="actions">
+          <button type="submit" class="button primary" id="batch-button">开始批量分析</button>
+        </div>
+      </form>
+      <p class="state" id="batch-status" role="status"></p>
+      <div id="batch-result"></div>
+    </section>
+
+    <section class="wrap ranking" id="ranking" aria-labelledby="ranking-title">
+      <div class="section-head">
+        <h2 id="ranking-title">排行校验与错例回溯</h2>
+        <span class="source" id="ranking-count" aria-live="polite"></span>
+      </div>
+      <p class="state" id="ranking-status" role="status"></p>
+      <div id="ranking-metrics"></div>
+      <div id="ranking-plot"></div>
+      <div class="error-controls">
+        <label for="error-aspect">错例方面
+          <select id="error-aspect"><option value="">全部方面</option></select>
+        </label>
+        <div id="error-kinds" class="chips" aria-label="错例类型"></div>
+      </div>
+      <p class="state" id="error-status" role="status"></p>
+      <div class="review-grid" id="error-grid"></div>
+      <div class="more-row"><button type="button" class="button secondary" id="error-more" hidden>查看更多错例</button></div>
     </section>
   </main>
 
