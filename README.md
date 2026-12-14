@@ -151,9 +151,17 @@ rows = extractor.annotate_predictions(review, predictor.predict(review))
 | `--evidence` | 为负面方面附加 TF-IDF／TextRank 原文证据 |
 | `--tfidf-run` | 证据向量器所在的功能 1 运行目录 |
 
-输出目录保存四个文件：`predictions.csv`（每条评论 18 个方面的逐条预测，含来源、原文和可选证据列）、`summary.json`（总览、排行与各来源概况的机器可读版本）、`pain_points.csv`（痛点排行表：排名、方面、负面条数和占比）和 `report.md`（人类可读的中文报告）。
+输出目录保存五个文件：`predictions.csv`（每条评论 18 个方面的逐条预测，含来源、原文和可选证据列）、`summary.json`（总览、排行与各来源概况的机器可读版本）、`pain_points.csv`（痛点排行表：排名、方面、负面条数和占比）、`report.md`（人类可读的中文报告）和 `result_log.jsonl`（按作业附录 1 格式，每条评论一行）。
 
-边界情况：文件须为 UTF-8 编码（含 BOM 亦可），否则报错并提示另存；空文件、评论 ID 重复、来源目录重名都会报错；没有 `.txt` 的目录跳过并在结果中记录；单次最多分析 2,000 条评论；输出目录已存在时须换新的 `--output`。网页的「批量痛点」栏目提供同样的能力：填写目录路径、选择模型、勾选证据后提交，结果展示在页面上并保存到磁盘。
+`result_log.jsonl` 的字段为 `TimeStamp`（时间戳）、`FileName`（文件名）、`Title`（ASAP 评论无标题，留空）、`来源目录`、`提及方面`、`各方面情感`、`负面方面`、`负面证据`（每个负面方面的 TF-IDF 与 TextRank 片段，需加 `--evidence`）和 `Document`（原文）。与附录 1 一致，每个值都包在单元素列表中。
+
+提交用的分析记录位于 [examples/result/result_log.jsonl](examples/result/result_log.jsonl)，共 600 条，来自 ASAP 测试集前 600 条评论（导出为 [examples/reviews/asap_test_600/](examples/reviews/asap_test_600/) 下的 `.txt` 文件），使用传统基线并开启证据。复现命令（`predictions.csv` 约 11 MB，未纳入仓库）：
+
+```powershell
+.\.venv\Scripts\python.exe -m aspect_detection batch --dirs examples\reviews\asap_test_600 --run runs\autodl-20261123\runs\sentiment_baseline --tfidf-run runs\autodl-20261123\runs\aspect_baseline --evidence --output examples\result
+```
+
+边界情况：文件须为 UTF-8 编码（含 BOM 亦可），否则报错并提示另存；空文件、评论 ID 重复、来源目录重名都会报错；没有 `.txt` 的目录跳过并在结果中记录；单次最多分析 2,000 条评论；输出目录已存在时须换新的 `--output`。网页的「批量痛点」栏目提供同样的能力：点「选择目录…」在系统文件夹对话框中添加目录（可多次添加，也可手动填写路径），选择模型、勾选证据后提交，结果展示在页面上并保存到磁盘。文件夹对话框由本机服务端通过 tkinter 弹出，因此只适用于在本机运行的网页。
 
 ## 功能 5 · 排行校验与错例回溯
 

@@ -167,6 +167,20 @@ class TestRunBatch(unittest.TestCase):
                                  ["rank", "aspect", "group", "name", "negative", "share", "total_reviews"])
                 self.assertEqual(len(list(reader)), 18)
             self.assertIn("痛点排行", (output / "report.md").read_text(encoding="utf-8"))
+            with (output / "result_log.jsonl").open(encoding="utf-8") as stream:
+                records = [json.loads(line) for line in stream]
+            self.assertEqual(len(records), 3)
+            first = records[0]
+            for field in ("TimeStamp", "FileName", "Title", "提及方面", "各方面情感",
+                          "负面方面", "负面证据", "Document"):
+                self.assertIsInstance(first[field], list)
+                self.assertEqual(len(first[field]), 1)
+            float(first["TimeStamp"][0])
+            self.assertEqual(first["FileName"], ["a01.txt"])
+            self.assertEqual(first["Document"], ["甲评论"])
+            self.assertEqual(records[2]["Document"], ["=丙评论"])
+            self.assertEqual(len(first["各方面情感"][0]), 18)
+            self.assertEqual(first["各方面情感"][0]["服务·点菜／上菜速度"], "负面")
 
     def test_exclusive_output(self):
         from aspect_detection.batch import run_batch
@@ -195,6 +209,9 @@ class TestRunBatch(unittest.TestCase):
             evidence = json.loads(timely["evidence"])
             self.assertEqual(evidence["tfidf"]["text"], NEGATIVE_TEXT)
             self.assertIn("textrank", evidence)
+            with (output / "result_log.jsonl").open(encoding="utf-8") as stream:
+                record = json.loads(stream.readline())
+            self.assertEqual(record["负面证据"][0]["服务·点菜／上菜速度"]["TF-IDF"], NEGATIVE_TEXT)
 
 
 class TestBatchCommandLine(unittest.TestCase):
@@ -234,6 +251,8 @@ class TestBatchCommandLine(unittest.TestCase):
             self.assertTrue((output / "summary.json").is_file())
             self.assertTrue((output / "pain_points.csv").is_file())
             self.assertTrue((output / "report.md").is_file())
+            with (output / "result_log.jsonl").open(encoding="utf-8") as stream:
+                self.assertEqual(len(list(stream)), 2)
 
 
 if __name__ == "__main__":

@@ -418,6 +418,7 @@ thead th { color: var(--muted); background: var(--paper); font-weight: 600; }
 .batch-form { display: grid; gap: .6rem; margin-bottom: .4rem; }
 .batch-form > label { color: var(--muted); font-size: .9rem; }
 .dir-list { min-height: 96px; }
+.dir-picker { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; }
 .batch-options { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1.4rem; }
 .batch-options label { display: inline-flex; align-items: center; gap: .45rem; }
 .batch-evidence { color: var(--muted); font-size: .9rem; }

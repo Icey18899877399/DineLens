@@ -4,6 +4,27 @@ function initBatch() {
   const status = byId("batch-status");
   const result = byId("batch-result");
   const submit = byId("batch-button");
+  const pick = byId("batch-pick");
+
+  pick.addEventListener("click", async () => {
+    pick.disabled = true;
+    status.textContent = "请在弹出的系统窗口中选择评论目录。";
+    try {
+      const data = await request("/api/pick-dir", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: "{}",
+      });
+      const current = dirs.value.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+      if (data.path && !current.includes(data.path)) dirs.value = [...current, data.path].join("\n");
+      status.textContent = data.path ? "已添加：" + data.path : "未选择目录";
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      pick.disabled = false;
+    }
+  });
+  byId("batch-clear").addEventListener("click", () => { dirs.value = ""; status.textContent = ""; });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();

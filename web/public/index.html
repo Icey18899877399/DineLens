@@ -7,10 +7,10 @@
   <meta name="description" content="按口味、价格和上菜速度阅读餐饮评论，点开查看食客原话。">
   <title>餐前点评 · 看看大家怎么说</title>
   <link rel="preload" href="/assets/noto-serif-sc.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=2">
+  <link rel="stylesheet" href="/styles.css?v=3">
   <script src="/evaluation.js?v=2" defer></script>
   <script src="/ranking.js?v=2" defer></script>
-  <script src="/batch.js?v=2" defer></script>
+  <script src="/batch.js?v=3" defer></script>
   <script src="/app.js?v=2" defer></script>
 </head>
 <body id="top">
@@ -93,7 +93,11 @@
         <span class="source">选择一个或多个目录，自动分析其中每条 .txt 评论并保存结果</span>
       </div>
       <form id="batch-form" class="batch-form">
-        <label for="batch-dirs">评论目录（每行一个绝对路径；目录内每个 .txt 文件是一条评论，文件名作为评论 ID）</label>
+        <label for="batch-dirs">评论目录（点「选择目录」逐个添加，也可每行手动填写一个绝对路径；目录内每个 .txt 文件是一条评论，文件名作为评论 ID）</label>
+        <div class="dir-picker">
+          <button type="button" class="button secondary" id="batch-pick">选择目录…</button>
+          <button type="button" class="text-button" id="batch-clear">清空</button>
+        </div>
         <textarea id="batch-dirs" class="dir-list" rows="3" placeholder="C:\comments\门店A"></textarea>
         <div class="batch-options">
           <label for="batch-run">分析模型
