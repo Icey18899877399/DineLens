@@ -65,6 +65,21 @@ class TestEvaluateRanking(unittest.TestCase):
         # 金标 Top-3 {K0,K1,K2}，预测 Top-3 {K4,K3,K2}，交集只有 K2。
         self.assertEqual(report["metrics"]["top_k_overlap"]["3"], {"overlap": 1, "ratio": 1 / 3})
 
+    def test_pairs_values_with_their_own_aspect_names(self):
+        # 计数不按方面顺序排列时，每个方面仍须报告自己的数值
+        from aspect_detection.ranking import evaluate_ranking
+
+        gold = [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0]
+        negative = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0]
+        report = evaluate_ranking(count_rows(gold, negative))
+        by_key = {row["aspect"]: row for row in report["aspects"]}
+        self.assertEqual(by_key[KEYS[0]]["gold_negative"], 2)
+        self.assertEqual(by_key[KEYS[0]]["negative"], 1)
+        self.assertEqual(by_key[KEYS[16]]["gold_negative"], 3)
+        self.assertEqual(by_key[KEYS[16]]["negative"], 9)
+        self.assertEqual(by_key[KEYS[16]]["gold_rank"], 1)
+        self.assertEqual(by_key[KEYS[0]]["gold_rank"], 2)
+
     def test_ties_share_average_ranks(self):
         from aspect_detection.ranking import evaluate_ranking
 

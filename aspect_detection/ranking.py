@@ -101,6 +101,7 @@ def evaluate_ranking(aspect_rows):
     predicted = np.array([by_key[key]["negative"] for key in ASPECT_KEYS], dtype=float)
     gold_ranks = _average_ranks(gold)
     pred_ranks = _average_ranks(predicted)
+    key_index = {key: index for index, key in enumerate(ASPECT_KEYS)}
     gold_order = sorted(ASPECT_KEYS, key=lambda key: (-by_key[key]["gold_negative"], key))
     pred_order = sorted(ASPECT_KEYS, key=lambda key: (-by_key[key]["negative"], key))
     metrics = {
@@ -119,12 +120,12 @@ def evaluate_ranking(aspect_rows):
                 "aspect": key,
                 "group": by_key[key]["group"],
                 "name": by_key[key]["name"],
-                "gold_negative": int(gold[index]),
-                "negative": int(predicted[index]),
-                "gold_rank": float(gold_ranks[index]),
-                "pred_rank": float(pred_ranks[index]),
+                "gold_negative": int(by_key[key]["gold_negative"]),
+                "negative": int(by_key[key]["negative"]),
+                "gold_rank": float(gold_ranks[key_index[key]]),
+                "pred_rank": float(pred_ranks[key_index[key]]),
             }
-            for index, key in enumerate(gold_order)
+            for key in gold_order
         ],
     }
 
