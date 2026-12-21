@@ -8,6 +8,8 @@ __pycache__/
 
 # Local previews and temporary outputs
 /web/preview/
+/_site/
+/_site_expected.json
 /reports/archive/
 /runs/.[^/]*/
 /runs/autodl-20261123/logs/

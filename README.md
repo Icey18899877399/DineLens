@@ -183,6 +183,8 @@ rows = extractor.annotate_predictions(review, predictor.predict(review))
 
 ## 餐前点评网页
 
+在线演示：<https://icey18899877399.github.io/DineLens/>。演示版是只读静态站点，包含概览、评论筛选、排行校验和数据说明；「分析我的评论」和「批量痛点」需要按下文在本机运行。推送到 `main` 后，`.github/workflows/pages.yml` 会下载 Release 模型、运行 `python -m web.export_static --output _site` 并部署。
+
 安装 `requirements.txt` 的依赖后，从项目根目录启动本地预览。使用「分析我的评论」前，解压模型并安装 `requirements-bert.txt` 的依赖。
 
 ```powershell
